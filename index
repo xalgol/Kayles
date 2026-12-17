@@ -1,0 +1,936 @@
+<!DOCTYPE html "-//W3C//DTD XHTML 1.0 Strict//DE" 
+	"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de">
+<title>Kayles</title>
+<meta charset="utf-8"/>
+<meta name="© Copyright 2021—2026" content="by SKI Sir Kurtchen Informatics" />
+<meta name="Autor" content="Jörg Zurkirchen" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv='cache-control' content='no-cache'>
+<meta http-equiv='expires' content='0'>
+<meta http-equiv='pragma' content='no-cache'>
+<style>
+@keyframes towhite 
+{
+  from {background-color: red;}
+  to   {background-color: white;}
+}
+</style>
+<head>
+<script>
+var qw = window.innerWidth - 10;
+var qh = window.innerHeight - 100;
+var chainlen, tokenw;	// chain length, token width
+var mousedownnr = 0, phase = "new";
+var posi 	= [0];
+var countgaps = 0;
+var map  	= [0];	// remember posi[*]
+var gr		= [0];	// group sizes from left to right; gr[0]: number of groups
+var grcount = [0];	// grcount[i]: how many groups have size i?
+var grsort  = [0];	// ascending non-zero group sizes 
+var g		= [0];	// list win positions {i0 i1 i2 ...}
+var hist	= [0];	// history 
+var $hist	= 0;	// history steps
+var step	= 0;
+var $2		= 0;
+var tab		= "	";
+var $g = -1;
+var _test = false;
+
+/* Kayles bis chainlength=30 Steine, 10/06/21 17:06:00 */
+/*  0 */ _g("");
+/*  5 */ _g("1 4");
+/*  6 */ _g("1 2 3");
+/*  9 */ _g("1 2 6");
+/*  9 */ _g("1 8");
+/*  9 */ _g("2 3 4");
+/*  9 */ _g("2 7");
+/*  9 */ _g("3 6");
+/* 11 */ _g("1 3 7");
+/* 12 */ _g("2 4 6");
+/* 12 */ _g("2 10");
+/* 12 */ _g("4 8");
+/* 13 */ _g("2 3 8");
+/* 14 */ _g("1 2 4 7");
+/* 14 */ _g("1 3 4 6");
+/* 14 */ _g("1 3 10");
+/* 14 */ _g("1 6 7");
+/* 14 */ _g("1 13");
+/* 14 */ _g("3 4 7");
+/* 14 */ _g("5 9");
+/* 16 */ _g("2 6 8");
+/* 16 */ _g("2 14");
+/* 17 */ _g("1 2 4 10");
+/* 17 */ _g("1 6 10");
+/* 17 */ _g("1 16");
+/* 17 */ _g("3 4 10");
+/* 17 */ _g("4 6 7");
+/* 17 */ _g("4 13");
+/* 17 */ _g("5 12");
+/* 17 */ _g("7 10");
+/* 18 */ _g("1 2 3 4 8");
+/* 18 */ _g("1 2 7 8");
+/* 18 */ _g("1 3 6 8");
+/* 18 */ _g("1 3 14");
+/* 18 */ _g("2 3 6 7");
+/* 18 */ _g("2 3 13");
+/* 18 */ _g("2 5 11");
+/* 18 */ _g("3 7 8");
+/* 19 */ _g("1 4 5 9");
+/* 20 */ _g("1 2 3 5 9");
+/* 20 */ _g("1 3 5 11");
+/* 20 */ _g("4 6 10");
+/* 20 */ _g("4 16");
+/* 21 */ _g("1 2 4 6 8");
+/* 21 */ _g("1 2 4 14");
+/* 21 */ _g("1 2 8 10");
+/* 21 */ _g("1 2 18");
+/* 21 */ _g("1 6 14");
+/* 21 */ _g("1 20");
+/* 21 */ _g("2 3 6 10");
+/* 21 */ _g("2 3 16");
+/* 21 */ _g("2 4 7 8");
+/* 21 */ _g("2 6 13");
+/* 21 */ _g("2 19");
+/* 21 */ _g("3 4 6 8");
+/* 21 */ _g("3 4 14");
+/* 21 */ _g("3 8 10");
+/* 21 */ _g("3 18");
+/* 21 */ _g("6 7 8");
+/* 21 */ _g("7 14");
+/* 21 */ _g("8 13");
+/* 21 */ _g("9 12");
+/* 22 */ _g("1 4 5 12");
+/* 22 */ _g("1 4 7 10");
+/* 22 */ _g("2 9 11");
+/* 22 */ _g("5 17");
+/* 23 */ _g("1 2 3 4 6 7");
+/* 23 */ _g("1 2 3 4 13");
+/* 23 */ _g("1 2 3 5 12");
+/* 23 */ _g("1 2 3 7 10");
+/* 23 */ _g("1 2 4 5 11");
+/* 23 */ _g("1 2 5 6 9");
+/* 23 */ _g("1 2 5 15");
+/* 23 */ _g("1 2 7 13");
+/* 23 */ _g("1 3 4 7 8");
+/* 23 */ _g("1 3 6 13");
+/* 23 */ _g("1 3 19");
+/* 23 */ _g("1 5 6 11");
+/* 23 */ _g("1 5 8 9");
+/* 23 */ _g("2 3 4 5 9");
+/* 23 */ _g("2 5 7 9");
+/* 23 */ _g("3 4 5 11");
+/* 23 */ _g("3 5 6 9");
+/* 23 */ _g("3 5 15");
+/* 23 */ _g("3 7 13");
+/* 23 */ _g("5 7 11");
+/* 24 */ _g("1 3 9 11");
+/* 24 */ _g("2 4 8 10");
+/* 24 */ _g("2 4 18");
+/* 24 */ _g("2 6 16");
+/* 24 */ _g("4 6 14");
+/* 24 */ _g("4 20");
+/* 24 */ _g("6 8 10");
+/* 24 */ _g("6 18");
+/* 24 */ _g("8 16");
+/* 24 */ _g("10 14");
+/* 25 */ _g("1 2 8 14");
+/* 25 */ _g("1 3 5 7 9");
+/* 25 */ _g("2 3 6 14");
+/* 25 */ _g("2 3 20");
+/* 25 */ _g("2 11 12");
+/* 25 */ _g("3 8 14");
+/* 26 */ _g("1 2 3 4 6 10");
+/* 26 */ _g("1 2 3 4 16");
+/* 26 */ _g("1 2 4 6 13");
+/* 26 */ _g("1 2 4 19");
+/* 26 */ _g("1 2 5 6 12");
+/* 26 */ _g("1 2 6 7 10");
+/* 26 */ _g("1 2 7 16");
+/* 26 */ _g("1 2 10 13");
+/* 26 */ _g("1 3 4 8 10");
+/* 26 */ _g("1 3 4 18");
+/* 26 */ _g("1 3 6 16");
+/* 26 */ _g("1 4 6 7 8");
+/* 26 */ _g("1 4 7 14");
+/* 26 */ _g("1 4 8 13");
+/* 26 */ _g("1 4 9 12");
+/* 26 */ _g("1 5 8 12");
+/* 26 */ _g("1 6 19");
+/* 26 */ _g("1 7 8 10");
+/* 26 */ _g("1 7 18");
+/* 26 */ _g("1 25");
+/* 26 */ _g("2 3 4 5 12");
+/* 26 */ _g("2 3 4 7 10");
+/* 26 */ _g("2 4 5 6 9");
+/* 26 */ _g("2 4 5 15");
+/* 26 */ _g("2 4 7 13");
+/* 26 */ _g("2 5 7 12");
+/* 26 */ _g("2 5 9 10");
+/* 26 */ _g("3 4 6 13");
+/* 26 */ _g("3 4 19");
+/* 26 */ _g("3 5 6 12");
+/* 26 */ _g("3 6 7 10");
+/* 26 */ _g("3 7 16");
+/* 26 */ _g("3 10 13");
+/* 26 */ _g("4 5 6 11");
+/* 26 */ _g("4 5 8 9");
+/* 26 */ _g("5 6 15");
+/* 26 */ _g("5 10 11");
+/* 26 */ _g("5 21");
+/* 26 */ _g("6 7 13");
+/* 26 */ _g("7 19");
+/* 26 */ _g("9 17");
+/* 27 */ _g("1 2 3 7 14");
+/* 27 */ _g("1 2 3 8 13");
+/* 27 */ _g("1 2 3 9 12");
+/* 27 */ _g("1 2 4 9 11");
+/* 27 */ _g("1 2 5 8 11");
+/* 27 */ _g("1 2 9 15");
+/* 27 */ _g("1 3 11 12");
+/* 27 */ _g("1 4 5 17");
+/* 27 */ _g("1 6 9 11");
+/* 27 */ _g("1 11 15");
+/* 27 */ _g("2 3 5 6 11");
+/* 27 */ _g("2 3 5 8 9");
+/* 27 */ _g("3 4 9 11");
+/* 27 */ _g("3 5 8 11");
+/* 27 */ _g("3 9 15");
+/* 27 */ _g("7 9 11");
+/* 28 */ _g("1 5 7 15");
+/* 28 */ _g("1 5 9 13");
+/* 28 */ _g("2 4 8 14");
+/* 28 */ _g("2 6 20");
+/* 28 */ _g("2 8 18");
+/* 28 */ _g("2 26");
+/* 28 */ _g("6 8 14");
+/* 28 */ _g("8 20");
+/* 29 */ _g("1 10 18");
+/* 29 */ _g("2 5 22");
+/* 29 */ _g("3 10 16");
+/* 29 */ _g("4 6 19");
+/* 29 */ _g("4 7 18");
+/* 29 */ _g("4 25");
+/* 29 */ _g("5 24");
+/* 29 */ _g("6 7 16");
+/* 29 */ _g("6 10 13");
+/* 29 */ _g("10 19");
+/* 29 */ _g("12 17");
+/* 29 */ _g("13 16");
+/* 30 */ _g("9 21");
+
+function _g(a)
+{
+	g[++$g] = a;
+	//console.log("g[" + $g + "]='" + a + "'");
+}
+
+document.onkeydown = function(e){
+	switch(e.keyCode){
+		case 67: /*c*/ 
+					break;
+		case 84: /*t*/
+					_test = !_test; console.log("test = " + _test);
+					break;
+		case 78: /*n*/
+					newGame();
+					break;
+		case 87: /*w*/ break;
+		case 90: /*z*/ 
+		case 8:  /*Backspace*/ 
+					back();
+					break;
+		case 83: /*s*/ 
+		case 13: /*Enter*/
+		case 32: /*Space*/ 
+					start();
+					break;
+		case 50: /* 2 */
+		case 98: /* num 2 */
+					$two();
+					break;
+		default: break;
+	}
+}
+
+function qsize(x){
+	n3 = Number(x);
+	q1 = Math.ceil(Math.sqrt(n3));
+	q2 = Math.floor(Math.sqrt(2*n3));
+	q3 = Math.floor(Math.sqrt(1.5*n3)+0.5);
+	q3 = Math.max(Math.min(q3,q2),q1);
+	q4 = q3 + 1;
+	listqq(q1, q2, q3);
+	titeln3();
+}
+
+function xsleep(milliseconds) {
+  const date = Date.now();
+  let currentDate = null;
+  do {
+    currentDate = Date.now();
+  } while (currentDate - date < milliseconds);
+}
+
+function sleep(milliseconds) {
+ return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+function listyy(){
+		var i, text = "";
+		
+		for (i = 10; i <= 30; i++) {
+			text += '<option value="' + i +'"';
+			if (i == chainlen) text += ' selected="selected"';
+			text += '>' + i + '</option>';
+		};
+		document.getElementById("qq").innerHTML = text;
+	}
+
+function groupendpos(n)
+{
+	var i, j, k = 0;
+	for(i=1;i<=chainlen+1;i++)
+	{
+		if(posi[i]==1) {k++; continue;}
+		if(k==n) return(i-1);
+		k = 0;
+	}
+	return 0;
+}
+
+function countgroups()
+{
+	var i, j, k, t;
+	for(i=0;i<=31;i++) map[i] = gr[i] = grcount[i] = grsort[i] = 0;
+	k = 0;
+	for(i=1;i<=chainlen;i++) map[i] = posi[i];
+	
+	j = k = 0;
+	for(i=1;i<=chainlen+1;i++)
+	{
+		if(map[i]==0)
+			if(k>0)
+			{
+				gr[++j] = k; k = 0;
+			}
+			else ;
+		else k++;
+	}
+	gr[0] = j;
+	
+	t = "countgroups (" + j + ") =";
+	for(i=1;i<=j;i++) 
+	{
+		t += " " + gr[i];
+		grcount[gr[i]]++;
+	}
+	
+	//console.log(t);
+	j = 0;
+	t = "groups:";
+	for(i=1;i<=30;i++) if(grcount[i]>0)
+	{
+		j++;
+		t += " " + i + "=" + grcount[i];  
+	}
+	       
+	grcount[0] = j;
+	//console.log(t);
+	
+	//alert(t);
+}
+
+function back()
+{
+	var i, j, k, t, w = [0];
+	if(step>0)
+	{
+		document.getElementById("meldung").innerHTML = "&nbsp;";
+		t = "back(): hist[" + step + "]=" + hist[step];
+		console.log(t);
+		if(hist[step]=="") return;
+
+		w = hist[step].split(" ");
+		j = w.length;
+		for(i=0;i<j;i++)
+		{
+			k = Number(w[i]);
+			if(k==NaN || k<1 || k>chainlen) {/*alert("back() w[" + i + "]='" + k + "'");*/}
+			else{
+				changecolor(k,'red');
+				posi[k] = 1;
+			}
+		}
+		t = "back step " + step + "->" + (step-1) + ": " + row(0,0," ");
+		console.log(t);
+		step--;
+	}
+}
+
+function token1(k){	/* on mousedown */
+	var i = k, t;
+	mousedownnr = i;
+	document.getElementById("meldung").innerHTML = "&nbsp;";
+	console.log("token1(" + i + ")");
+	
+	if(i==1 || i==chainlen) 
+	{
+		t = "Die Steine am Rand können nicht entfernt werden.";
+		document.getElementById("meldung").innerHTML = t;
+		return;
+	}
+			
+	if(posi[i]==1 && (posi[i-1]==0 || posi[i+1]==0))
+	{
+		t = "Die Lücken sollen genau einen Stein breit sein, nicht mehr.";
+		document.getElementById("meldung").innerHTML = t;
+		return;
+	}
+	
+	if(countgaps>3 && posi[i]==1)
+	{
+		t = "Es sind maximal 4 Lücken (d.h. 5 Gruppen) möglich. Dann «Start» klicken.";
+		document.getElementById("meldung").innerHTML = t;
+		return;
+	}
+	
+	if(posi[i]==0) {changecolor(i,"red");   posi[i] = 1; countgaps--;}
+	else 		   {changecolor(i,"white"); posi[i] = 0; countgaps++;}
+}
+
+function token2(k){		/* on mouseup */
+	var i = k, t;
+	if(i!=mousedownnr)
+	{
+		console.log("token2(" + i + ")?");
+		t = "Bitte Lücken einzeln klicken, ohne mit der Maus zu fahren.";
+		document.getElementById("meldung").innerHTML = t;
+	}
+}
+
+function $two()
+{
+	if($2<=1) {$2 = 3;  document.getElementById("two").style.color = "red"}
+	else	  {$2 = -1; document.getElementById("two").style.color = "black"}
+}
+
+function select1(k){	/* on mousedown */
+	var i = k, t;
+	$2--;
+	mousedownnr = i;
+	document.getElementById("meldung").innerHTML = "&nbsp;";
+	
+	if(phase=="set") {token1(i); return;}
+	
+	//if(phase=="end") return;
+	
+	if(posi[i]==0) {mousedownnr = -1; return;}
+	else 
+	{
+		posi[i] = 0;
+		hist[++step] = (" " + i);
+		console.log("select1(" + i + "):	" + row(i,0,"↓"));
+		changecolor(i,"white");
+		//alert("select1(" + i + ")");
+	} 
+}
+
+function select2(k){	/* on mouseup */
+	var i = k, t;
+	$2--;
+	if(mousedownnr<=0)  return;
+	
+	if(phase=="set" || phase=="end") return;
+	
+	if($2>0)
+	{
+		document.getElementById("two").style.color = "black";
+		
+		if(posi[i+1]==1) i++;
+		else if(posi[i-1]==1) i--;
+			 else 
+			 {
+				if(mousedownnr>0) tourcomp();	// next tour -> computer
+				return;		/* forget about it! no pair available, neither right, nor left; 
+							   take single */
+			 }
+	}
+	
+	if(i==mousedownnr) {tourcomp(); return;}
+	
+	if(i!=mousedownnr)
+	{
+		if(posi[i]==0) 
+		{
+			tourcomp();	/* ignore mouseup on empty position */
+			return;
+		}
+		
+		if(i-mousedownnr>1 || i-mousedownnr<-1)
+		{
+			t = "Es sind nur sich berührende Steinpaare erlaubt. Bitte nochmals klicken.";
+			posi[mousedownnr] = 1;
+			document.getElementById("meldung").innerHTML = t;
+			if(mousedownnr>0) changecolor(mousedownnr,"red"); 
+			step--;
+			return;
+		}
+		
+		posi[i] = 0;
+		hist[step] += (" " + i);
+		console.log("select2(" + i + "):	" + row(i,0,"↑"));
+		changecolor(i,"#FFFFFF"); 
+		
+		document.getElementById("meldung").innerHTML = "&nbsp;";
+	}
+	
+	tourcomp();	// next tour -> computer
+}
+
+function changecolor(i,c)
+{
+	document.getElementById('c' + i).style.backgroundColor = c;
+}
+
+function animatecolor(i)
+{
+	document.getElementById('c' + i).style.animation = "towhite 2s";
+}
+
+function checkcomp()
+{
+	var i, k = 0;
+	var t = "Du hast leider verloren! &#x1F641;";
+	for(i=1;i<=chainlen;i++) k += posi[i];
+	if(k==0) 
+	{
+		document.getElementById("meldung").innerHTML = t;
+		console.log(t);
+		phase = "end";
+	}
+}
+
+function tourcomp()
+{	
+	var i, j, k, m, n, t, t1;
+	var h = [0];
+	var tourok = false;
+	
+	document.getElementById("meldung").innerHTML = "&nbsp;";
+	
+	// test, if user wins
+	k = 0;
+	for(i=1;i<=chainlen;i++) k += posi[i];
+	if(k==0)
+	{
+		t = "Bravo, du hast gewonnen! &#x1F600;";
+		document.getElementById("meldung").innerHTML = t;
+		console.log(t);
+		phase = "end";
+		return;
+	}
+	
+	countgroups();
+	if(grcount[0]==1 && grcount[1]>0)
+	{
+		if(grcount[1]%2==0) t = "Du gewinnst! &#x263A;";
+		else 				t = "Du verlierst! &#x1F61F;";
+		document.getElementById("meldung").innerHTML = t;
+		console.log(t);
+	}
+	
+	// 1) if all groups occur pairwise except one -> split this one into two equal halves
+	gr[0] = j = 0;
+	for(i=1;i<=30;i++)
+	{
+		gr[i] = 0;
+		if(grcount[i]%2 == 1) gr[++j] = i;
+	}
+	
+	if(j==1)	// win pos found!
+	{
+		m = gr[1];
+		k = groupendpos(m);
+		if(m%2 == 0)
+		{
+			n = k - m/2;
+			if(n<=0){back(); return;}
+			posi[n+1] = posi[n] = 0;
+			tourok = true;
+			hist[step] += (" " + n + " " + (n+1));
+			
+			t = "tourcomp /--/ " + n + "+" + (n+1) + ":	" + row(n,n+1,"x");
+			console.log(t);
+			animatecolor(n);
+			animatecolor(n+1);
+			changecolor(n,"white");
+			changecolor(n+1,"white");
+			
+			// test if comp won
+			checkcomp();
+			return;
+		}
+		
+		n = k - (m-1)/2;
+		if(n<=0){back(); return;}
+		posi[n] = 0;
+		tourok = true;
+		hist[step] += (" " + n);
+		
+		t = "tourcomp /-/ " + n + ":	" + row(n,0,"x");
+		console.log(t);
+		animatecolor(n);
+		changecolor(n,"white");
+		
+		// test if comp won
+		checkcomp();
+		return;
+	}
+	
+	// 2) check whether a double token yields a win pos
+	for(m=1;m<chainlen;m++)
+	{
+		if(posi[m]==1 && posi[m+1]==1)
+		{
+			posi[m+1] = posi[m] = 0;
+			countgroups();
+			k = gr[0]; gr[0] = h[0] = 0;
+			j = 0;
+			for(i=1;i<=30;i++)
+			{
+				gr[i] = 0;
+				if(grcount[i]%2 == 1) gr[++j] = i;
+			}
+			
+			/**/
+			t = "";
+			for(i=1;i<=j;i++) t += (gr[i] + " ");
+			t = t.trim();
+			/**/
+			
+			j = g.indexOf(t)>=0 ? 1 : 0;
+			
+			if(j==0) // go back
+			{
+				posi[m+1] = posi[m] = 1; continue;
+			}
+			
+			// win pos found!
+			console.log("search '" + t + "', index=" + g.indexOf(t));
+			tourok = true;
+			hist[step] += (" " + m + " " + (m+1));
+			animatecolor(m);
+			animatecolor(m+1);
+			
+			t = "tourcomp xx (" + t + ") m=" + m + ", comp: " + m + " " + (m+1) + ":	" + row(m,m+1,"x");
+			console.log(t);
+			changecolor(m,"white");
+			changecolor(m+1,"white");
+			
+			// test if comp won
+			checkcomp();
+			return;
+		}
+	}
+	
+	// 3) check whether a single token yields a win pos
+	for(m=1;m<chainlen;m++)
+	{
+		if(posi[m]==1)
+		{
+			posi[m] = 0;
+			countgroups();
+			k = gr[0]; gr[0] = h[0] = 0;
+			j = 0;
+			for(i=1;i<=30;i++)
+			{
+				gr[i] = 0;
+				if(grcount[i]%2 == 1) gr[++j] = i;
+			}
+			
+			/** /
+			t = "tourcomp 3 (" + t + ") m=" + m + ", gr[] =";
+			for(i=1;i<=j;i++) t += " " + gr[i];
+			console.log(t);
+			/ **/
+			
+			t = "";
+			for(i=1;i<=j;i++) t += gr[i] + " ";
+			t = t.trim();
+			//console.log("search '" + t + "', index=" + g.indexOf(t));
+			
+			j = g.indexOf(t)>=0 ? 1 : 0;
+			
+			if(j==0) // go back
+			{
+				posi[m] = 1; continue;
+			}
+			
+			// win pos found!
+			tourok = true;
+			hist[step] += (" " + m);
+			animatecolor(m);
+			
+			t = "tourcomp x (" + t + ") m=" + m + ":	" + row(m,0,"x");
+			console.log(t);
+			changecolor(m,"white");
+			
+			// test if comp won
+			checkcomp();
+			return;
+		}
+	}
+	
+	// 4) choose one random piece
+	// k: count left pieces
+	k = 0;
+	for(i=1;i<=chainlen;i++) k += posi[i];
+	k = Math.floor(Math.random()*k) + 1;
+	for(i=1;i<=chainlen;i++) 
+	{
+		k -= posi[i];
+		if(k==0)
+		{
+			tourok = true;
+			hist[step] += (" " + i);
+			posi[i] = 0;
+			animatecolor(i);
+			
+			changecolor(i,"white");
+			t = "tourcomp ?: " + i + ":	" + row(i,0,"x");
+			console.log(t);
+			// test if comp won
+			checkcomp();
+			return;
+		}
+	}
+}
+
+function setrow(r){
+	var i;
+	chainlen  = r;
+	countgaps = 0;
+	step	  = 0;
+	for(i=1;i<=chainlen;i++) posi[i] = 1; posi[r+1] = 0;
+	
+	tokenw   = Math.floor(qw / Math.max(chainlen, 20));	// token width
+	
+	document.getElementById("meldung").innerHTML = "&nbsp;";
+	
+	t  = '<table style="border-collapse:collapse; border:0px solid #000000; text-align:center; ' +
+				'vertical-align:middle; padding:0; margin-left:auto; margin-right:auto; ' + 
+				'width:' + (chainlen*tokenw) + 'px; height:' + tokenw + 'px;">' +
+			'<tr style="padding:0; margin:0; border:0;">';
+	
+	for(i=1;i<=chainlen;i++)
+	{
+		t += '<td id="c' + i + '" style="width:' + tokenw + 'px; height:' + tokenw + 'px;' +
+			 ' background-color: red; border-radius:50%;"' +
+			 ' onmousedown="select1(' + i + ')" onmouseup="select2(' + i + ')"></td>';
+	}
+	t += '</tr></table>';
+	
+	console.log("setrow(" + chainlen + ")");
+	document.getElementById("kayles").innerHTML = t;
+	console.log(t);
+	phase = "set";
+}
+
+function newGame(){
+	var a1, a2, a3;	// 3 unequal groups of tokens
+	var aa = [0], i, j, k;
+	var t;
+	
+	phase = "new";
+	document.getElementById("meldung").innerHTML = "&nbsp;";
+	mousedownnr = 0;
+	step		= 0;
+	
+	for(i=1;i<=20;i++) aa[i] = 1;					// valid group sizes: 1...15
+	
+	// a1: first group size
+	a1 = Math.floor(Math.random() * 15) + 1;		// a1 = 1...15
+	aa[a1] = 0;										// blocking a1
+	
+	// a2: second group size
+	j  = Math.floor(Math.random() * (16-a1)) + 1;	// a2 = 1...15 except a1
+	for(a2=1;a2<16;a2++) 
+	{
+		j -= aa[a2];
+		if(j<=0) break;
+	}
+	aa[a2] = 0; 									// blocking a2
+	
+	// avoid possible too simple trick to produce {x, x, y, y} by removing 1 or 2 tokens in the biggest group
+	aa[a1+a2+1] = aa[a1+a2+2] = aa[a1-a2-1] = aa[a1-a2-2] = aa[a2-a1-1] = aa[a2-a1-2] = 0;
+	
+	k = 0;
+	for(i=1;i<18-a1-a2;i++) k += aa[i];
+	
+	// a3: third group size (1 out of k)
+	j = Math.floor(Math.random() * k) + 1;			// a3 = 1...15 except a1, a2 and some others, e.g. a1+a2+1
+	for(a3=1;a3<16;a3++) 
+	{
+		j -= aa[a3];
+		if(j<=0) break;
+	}
+		
+	chainlen = a1 + a2 + a3 + 2;
+	
+	tokenw   = Math.floor(qw / Math.max(chainlen, 20));	// token width
+	
+	// gaps:
+	a1++;
+	a2 += (a1 + 1);
+	
+	t  = '<table style="border-collapse:collapse; border:0px solid #000000; text-align:center; ' +
+				'vertical-align:middle; padding:0; margin-left:auto; margin-right:auto; ' + 
+				'width:' + (chainlen*tokenw) + 'px; height:' + tokenw + 'px;">' +
+			'<tr style="padding:0; margin:0; border:0;">';
+	
+	for(i=1;i<=chainlen;i++)
+	{
+		t += '<td id="c' + i + '" style="width:' + tokenw + 'px; height:' + tokenw + 'px; vertical-align:middle;';
+		if(i==a1 || i==a2)
+		{
+			t += ' background-color: white; border-radius:50%; "' +
+			'onmousedown="select1(' + i + ');" onmouseup="select2(' + i + ')"></td>';
+			posi[i] = 0;
+		}
+		else
+		{
+			t += ' background-color: red; border-radius:50%; "' +
+			'onmousedown="select1(' + i + ');" onmouseup="select2(' + i + ')"></td>';
+			posi[i] = 1;
+		}
+	}
+	t += '</tr></table>';
+	posi[chainlen+1] = posi[0] = 0;
+	document.getElementById("kayles").innerHTML = t;
+	
+	console.log("newGame(" + chainlen + "): groups " + (a1-1) + ", " + (a2-a1-1) + ", " + 
+				   (chainlen-a2) + ", gaps in " + a1 + ", " + a2);
+	console.log(t);
+	console.log("newgame:	" + row(0,0,"?"));
+}
+
+function start(){
+	var i, j, k;
+	var h = [0];
+	
+	if(phase=="new") return;
+	
+	console.log("start:	" + row(0,0,"?"));
+	
+	mousedownnr = 0;
+	countgroups();
+	if((countgaps<2) && (!_test))
+	{
+		t = "Es müssen mindestens 2 Lücken (d.h. 3 Gruppen) sein. Bitte korrigieren.";
+		document.getElementById("meldung").innerHTML = t;
+		return;
+	}
+	
+	document.getElementById("meldung").innerHTML = " &nbsp; ";
+	
+	// analyse group sizes
+	countgroups();
+	
+	for(i=1;i<=30;i++)
+	{
+		if(grcount[i]>1)
+		{
+			t = "Zum Starten müssen alle Gruppen unterschiedliche Grösse haben. " +
+				 "Bitte korrigieren.";
+			document.getElementById("meldung").innerHTML = t;
+			return;
+		}
+	}
+	phase = "new";
+	tourcomp();
+}
+
+function row(k1, k2, s)
+{
+	var i, t = "";
+	for(i=1;i<=chainlen;i++)
+	{
+		if(i==k1 || i==k2) t += s;
+		else if(posi[i]==0) t += ".";
+			 else t += "o";
+	}
+	return(t);
+}
+
+</script>
+</head>
+<body>
+<h3 style="text-align:center;">Kayles</h3>
+<table style="border-collapse:collapse; border:0px solid #000000; text-align:justify; ' +
+		'vertical-align:top; padding:0; margin-left:auto; margin-right:auto; ' + 
+		'width:100%;">
+<tr style="border-collapse:collapse; border:0px solid #000000; margin:0 10px; vertical-align:top; width:90%;">
+<td style="border-collapse:collapse; border:0px solid #000000; border-right:1px; text-align:justify; ' +
+		'vertical-align:top; marging-right:20px; margin-left:20px; padding-right:20px; padding-left:20px; width:45%;">
+<p  style="font-size:16px; text-align:justify; vertical-align:top; width:95%;">	
+<b>Spielregeln:</b> <i>Kayles</i> (zu Deutsch «Kegel»), erfunden 1908 von Henry E. Dudeney, 
+ist ein Zwei&shy;per&shy;so&shy;nen-Spiel. 
+Aus einer Reihe von Stei&shy;nen ent&shy;fer&shy;nen die Spieler im&shy;mer ent&shy;we&shy;der einen oder 
+zwei sich be&shy;rüh&shy;ren&shy;de Steine.
+Wer den letz&shy;ten oder die bei&shy;den letz&shy;ten Stei&shy;ne nimmt, hat ge&shy;won&shy;nen.
+Ein ein&shy;zel&shy;ner Stein wird mit einem Maus&shy;klick ent&shy;fernt, ein Stein&shy;paar durch Drü&shy;cken der Maus 
+auf den ers&shy;ten und Hal&shy;ten, seit&shy;wärts Fah&shy;ren zum Nach&shy;bar&shy;stein und Los&shy;las&shy;sen.
+<i>Oder:</i> 
+Zuerst <span style="border:1px solid black; border-radius:50%; width:1.5em;">&nbsp;2&nbsp;</span> kli&shy;cken, 
+dann den lin&shy;ken Stein des Paa&shy;res.
+Ihr Geg&shy;ner ist der Com&shy;pu&shy;ter.
+Feh&shy;ler kor&shy;ri&shy;giert man mit <span style="border:1px solid black;">&nbsp;zurück&nbsp;</span>.
+Das Spiel kann je&shy;der&shy;zeit ab&shy;ge&shy;bro&shy;chen wer&shy;den mit <span style="border:1px solid black;">&nbsp;neu&nbsp;</span>.
+</p>
+</td>
+<td style="border-collapse:collapse; border:0px solid #000000; border-left:1px; text-align:justify; ' +
+		'vertical-align:top; marging-left:20px; padding-left:20px; width:45%;">
+<p  style="font-size:16px; text-align:justify; vertical-align:top; width:100%;">
+Dabei er&shy;zeugt der Computer eine neue zufällige Ausgangslage, und der <i>Spieler</i> darf be&shy;gin&shy;nen.
+Oder man erstellt selber eine Startposition wie folgt:
+Man wählt aus der Liste unter <span style="border:1px solid black;">&nbsp;Reihe:&nbsp;</span> eine Gesamtzahl 
+von Steinen und klickt dann zwei bis vier Steine heraus, so dass drei bis fünf Gruppen ent&shy;stehen.
+Da&shy;bei dür&shy;fen keine zwei Grup&shy;pen die&shy;sel&shy;be Grös&shy;se haben.
+Falsch weg&shy;ge&shy;klick&shy;te Steine können durch An&shy;kli&shy;cken des Zwi&shy;schen&shy;raums wieder 
+zu&shy;rück ge&shy;holt werden.
+Wenn fertig, <span style="border:1px solid black;">&nbsp;Start&nbsp;</span> (oder ENTER-Taste) drücken, 
+und der <i>Com&shy;pu&shy;ter</i> beginnt dann mit dem ersten Zug.
+<i>Tipp:</i> Die kleinste ge&shy;winn&shy;si&shy;che&shy;re Startposition mit 5 Grup&shy;pen ist 1—2—3—4—8.<br />
+<i>Läuft nicht unter Internet Explorer.</i></p>
+</td>
+</tr>
+</table>
+<p id="meldung" style="text-align:center; color:red; font-weight:bold;">&nbsp;</p>
+<p id="kayles" style="align:center;">&nbsp;</p>
+<p id="p2" style="text-align:center;">
+<table style="border-collapse:collapse; border:0px solid #000000; text-align:center; vertical-align:top; padding:1px; 
+			  margin-left:auto; margin-right:auto;">
+<tr style="padding:0; margin:0; border:0; vertical-align:top;">
+<td style="vertical-align:top;"><button onclick="newGame();">neu</button>&nbsp;</td>
+<td style="vertical-align:top;"><button onclick="back();">zurück</button></td>
+<td style="vertical-align:top;"><label style="margin:4px;"><span 
+style="border:1px solid #aaaaaa; background-color:#e8e8e8; font-size:13.5px; padding:2px; 
+margin:2px;">&nbsp;Reihe:&nbsp;</span>
+	<div style="border: 1px;">
+	<select id="qq" name="qq" style="border:1px;" width="3" onchange="setrow(this.value)" onclick="setrow(this.value)">
+	</select>
+	</div>
+	</label>
+</td>
+<td style="vertical-align:top;"><button onclick="start();">Start</button>&nbsp;</td>
+<td style="vertical-align:top;"><button onclick="$two();" 
+id="two" style="border-radius:50%; width:1.75em;">2</button></td>
+</tr></table>
+</p>
+<script>
+newGame(); 
+listyy();
+</script>
+</body>
+</html>
